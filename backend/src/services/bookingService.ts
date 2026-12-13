@@ -70,10 +70,7 @@ export class BookingService {
     const runBooking = this.db.transaction(() => {
       const event = this.eventService.getById(eventId);
       const now = new Date();
-
-      if (new Date(event.dateTime).getTime() <= now.getTime()) {
-        throw new AppError(400, 'Cannot book tickets for a past or already started event.');
-      }
+      this.assertEventInFuture(event.dateTime, now, 'Cannot book tickets for a past or already started event.');
 
       if (tickets > event.seatsAvailable) {
         throw new AppError(
@@ -108,11 +105,10 @@ export class BookingService {
       const bookingRow = this.db
         .prepare('SELECT * FROM bookings WHERE id = ?')
         .get(bookingId) as BookingRow;
-      const updatedEvent = this.eventService.getById(eventId);
 
       return {
         booking: mapBookingRow(bookingRow),
-        event: updatedEvent,
+        event: this.eventService.getById(eventId),
       };
     });
 
@@ -124,15 +120,7 @@ export class BookingService {
 
     const runAddSeats = this.db.transaction(() => {
       this.eventService.getById(eventId);
-      const nowIso = new Date().toISOString();
-      this.db
-        .prepare(
-          `UPDATE events
-           SET seats_available = seats_available + ?, updated_at = ?
-           WHERE id = ?`
-        )
-        .run(seats, nowIso, eventId);
-
+      this.adjustSeats(eventId, seats, new Date().toISOString());
       return this.eventService.getById(eventId);
     });
 
@@ -168,46 +156,49 @@ export class BookingService {
       if (!bookingRow) {
         throw new AppError(404, 'Booking not found.');
       }
-
       if (bookingRow.user_id !== userId) {
         throw new AppError(403, 'You can only cancel your own bookings.');
       }
-
       if (bookingRow.status === 'cancelled') {
         throw new AppError(409, 'Booking is already cancelled.');
       }
 
       const event = this.eventService.getById(bookingRow.event_id);
       const now = new Date();
+      this.assertEventInFuture(event.dateTime, now, 'Cannot cancel a booking after the event has started.');
 
-      if (new Date(event.dateTime).getTime() <= now.getTime()) {
-        throw new AppError(400, 'Cannot cancel a booking after the event has started.');
-      }
-
-      const nowIso = now.toISOString();
       this.db
         .prepare(`UPDATE bookings SET status = 'cancelled' WHERE id = ?`)
         .run(bookingId);
 
-      this.db
-        .prepare(
-          `UPDATE events
-           SET seats_available = seats_available + ?, updated_at = ?
-           WHERE id = ?`
-        )
-        .run(bookingRow.tickets, nowIso, bookingRow.event_id);
+      this.adjustSeats(bookingRow.event_id, bookingRow.tickets, now.toISOString());
 
       const updatedBooking = this.db
         .prepare('SELECT * FROM bookings WHERE id = ?')
         .get(bookingId) as BookingRow;
-      const updatedEvent = this.eventService.getById(bookingRow.event_id);
 
       return {
         booking: mapBookingRow(updatedBooking),
-        event: updatedEvent,
+        event: this.eventService.getById(bookingRow.event_id),
       };
     });
 
     return runCancel();
+  }
+
+  private assertEventInFuture(dateTime: string, now: Date, message: string): void {
+    if (new Date(dateTime).getTime() <= now.getTime()) {
+      throw new AppError(400, message);
+    }
+  }
+
+  private adjustSeats(eventId: string, delta: number, nowIso: string): void {
+    this.db
+      .prepare(
+        `UPDATE events
+         SET seats_available = seats_available + ?, updated_at = ?
+         WHERE id = ?`
+      )
+      .run(delta, nowIso, eventId);
   }
 }

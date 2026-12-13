@@ -28,7 +28,7 @@ export function createBookingRouter(db: Database.Database): Router {
       if (!req.user) {
         throw new AppError(401, 'Authentication required.');
       }
-      const result = bookingService.cancelBooking(req.user.sub, req.params.id);
+      const result = bookingService.cancelBooking(req.user.sub, String(req.params.id));
       res.json(result);
     } catch (err) {
       next(err);

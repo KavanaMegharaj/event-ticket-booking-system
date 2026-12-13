@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { initDatabase } from '../src/db/database';
+import { seedSampleEvents } from '../src/db/seed';
 import { createTempDbPath, TempDbHandle } from './helpers/testDb';
 
 describe('Database Initialization', () => {
@@ -53,6 +54,24 @@ describe('Database Initialization', () => {
       expect(admins[0].email).toBe('admin@eventhub.com');
     } finally {
       db2.close();
+    }
+  });
+
+  it('seeds sample events once when database has no events', () => {
+    const handle = createTempDbPath('db-sample-events');
+    handles.push(handle);
+
+    const db = initDatabase(handle.dbPath);
+    try {
+      seedSampleEvents(db);
+      seedSampleEvents(db);
+
+      const countRow = db.prepare('SELECT COUNT(*) AS count FROM events').get() as {
+        count: number;
+      };
+      expect(countRow.count).toBe(5);
+    } finally {
+      db.close();
     }
   });
 });

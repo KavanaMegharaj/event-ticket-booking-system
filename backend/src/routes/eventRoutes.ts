@@ -53,7 +53,7 @@ export function createEventRouter(db: Database.Database): Router {
 
   router.put('/:id', requireAdmin, (req, res, next) => {
     try {
-      const event = eventService.updateEvent(req.params.id, req.body ?? {});
+      const event = eventService.updateEvent(String(req.params.id), req.body ?? {});
       res.json({ event });
     } catch (err) {
       next(err);
@@ -62,7 +62,7 @@ export function createEventRouter(db: Database.Database): Router {
 
   router.delete('/:id', requireAdmin, (req, res, next) => {
     try {
-      eventService.deleteEvent(req.params.id);
+      eventService.deleteEvent(String(req.params.id));
       res.json({ message: 'Event deleted successfully.' });
     } catch (err) {
       next(err);
@@ -76,7 +76,7 @@ export function createEventRouter(db: Database.Database): Router {
       }
       const result = bookingService.bookTickets(
         req.user.sub,
-        req.params.id,
+        String(req.params.id),
         req.body?.tickets
       );
       res.status(201).json(result);
@@ -87,7 +87,7 @@ export function createEventRouter(db: Database.Database): Router {
 
   router.post('/:id/add-seats', requireAdmin, (req, res, next) => {
     try {
-      const event = bookingService.addSeats(req.params.id, req.body?.seats);
+      const event = bookingService.addSeats(String(req.params.id), req.body?.seats);
       res.json({ event });
     } catch (err) {
       next(err);
