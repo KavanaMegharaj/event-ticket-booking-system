@@ -244,6 +244,18 @@ describe('EventHub SPA', () => {
 
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input);
+      if (url.includes('/api/events/stats')) {
+        return mockJsonResponse({
+          stats: {
+            totalEvents: 1,
+            upcomingEvents: 1,
+            totalSeatsAvailable: 40,
+            totalConfirmedBookings: 3,
+            totalTicketsSold: 8,
+            totalRevenue: 720,
+          },
+        });
+      }
       if (url.includes('/api/events')) {
         return mockJsonResponse({
           events: [
@@ -265,12 +277,94 @@ describe('EventHub SPA', () => {
       return mockJsonResponse({ bookings: [] });
     });
 
+    const user = userEvent.setup();
     render(<App />);
 
     expect(await screen.findByText('Admin Gala')).toBeInTheDocument();
+    expect(await screen.findByText('$720.00')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /add event/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /add seats/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /edit/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /delete/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /delete/i }));
+    expect(await screen.findByText(/are you sure you want to delete/i)).toBeInTheDocument();
+  });
+
+  it('supports quick category chips, sorting, and My Bookings ticket pass modal', async () => {
+    localStorage.setItem('eventhub_token', 'jwt-user-token');
+    localStorage.setItem(
+      'eventhub_user',
+      JSON.stringify({ id: 'u1', name: 'Alice', email: 'alice@example.com', role: 'user' })
+    );
+
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes('/api/events')) {
+        return mockJsonResponse({
+          events: [
+            {
+              id: 'e1',
+              eventCode: 'CONC-1',
+              name: 'Pista Jazz Night',
+              venue: 'Garden Stage',
+              category: 'concert',
+              dateTime: futureDate,
+              ticketPrice: 55,
+              seatsAvailable: 12,
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            },
+          ],
+        });
+      }
+      if (url.endsWith('/api/bookings/me')) {
+        return mockJsonResponse({
+          bookings: [
+            {
+              id: 'b12345678',
+              userId: 'u1',
+              eventId: 'e1',
+              tickets: 2,
+              totalPrice: 110,
+              bookedAt: new Date().toISOString(),
+              status: 'confirmed',
+              eventCode: 'CONC-1',
+              eventName: 'Pista Jazz Night',
+              venue: 'Garden Stage',
+              category: 'concert',
+              eventDateTime: futureDate,
+              ticketPrice: 55,
+            },
+          ],
+        });
+      }
+      return mockJsonResponse({ error: 'Not found' }, 404);
+    });
+
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(await screen.findByText('Pista Jazz Night')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /^concert$/i }));
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining('category=concert'),
+        expect.anything()
+      );
+    });
+
+    await user.selectOptions(screen.getByLabelText(/sort events/i), 'price_asc');
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining('sortBy=price_asc'),
+        expect.anything()
+      );
+    });
+
+    await user.click(screen.getByRole('button', { name: /my bookings/i }));
+    const viewPassBtn = await screen.findByRole('button', { name: /view ticket/i });
+    await user.click(viewPassBtn);
+    expect(await screen.findByText(/e-ticket pass/i)).toBeInTheDocument();
   });
 });
