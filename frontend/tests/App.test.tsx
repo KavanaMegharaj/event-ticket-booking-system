@@ -149,7 +149,7 @@ describe('EventHub SPA', () => {
 
     expect(await screen.findByText('Tech Summit')).toBeInTheDocument();
 
-    const bookButtons = screen.getAllByRole('button', { name: /book|sold out|started/i });
+    const bookButtons = screen.getAllByRole('button', { name: /^(book|sold out|event started)$/i });
     expect(bookButtons[0]).toBeEnabled();
     expect(bookButtons[1]).toBeDisabled();
     expect(bookButtons[2]).toBeDisabled();
@@ -231,7 +231,7 @@ describe('EventHub SPA', () => {
     await user.click(cancelBtn);
 
     await waitFor(() => {
-      expect(screen.getByText(/cancelled/i)).toBeInTheDocument();
+      expect(screen.getByText(/^cancelled$/i)).toBeInTheDocument();
     });
   });
 
