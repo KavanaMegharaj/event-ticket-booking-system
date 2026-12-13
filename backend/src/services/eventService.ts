@@ -2,6 +2,12 @@ import crypto from 'node:crypto';
 import type Database from 'better-sqlite3';
 import { AppError } from '../errors/AppError';
 import type { EventRecord } from '../types';
+import {
+  parseIsoDate,
+  parseNonNegativePrice,
+  parseWholeNumber,
+  requireNonEmptyString,
+} from '../utils/validators';
 
 interface EventRow {
   id: string;
@@ -55,40 +61,6 @@ function mapEventRow(row: EventRow): EventRecord {
   };
 }
 
-function requireNonEmptyString(value: unknown, fieldName: string): string {
-  if (typeof value !== 'string' || !value.trim()) {
-    throw new AppError(400, `${fieldName} is required.`);
-  }
-  return value.trim();
-}
-
-function parseIsoDate(value: unknown, fieldName: string): string {
-  if (typeof value !== 'string' || !value.trim()) {
-    throw new AppError(400, `${fieldName} must be a valid date/time string.`);
-  }
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) {
-    throw new AppError(400, `${fieldName} must be a valid date/time string.`);
-  }
-  return parsed.toISOString();
-}
-
-function parsePrice(value: unknown): number {
-  const num = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
-  if (typeof num !== 'number' || !Number.isFinite(num) || num < 0) {
-    throw new AppError(400, 'Ticket price must be a non-negative number.');
-  }
-  return Math.round(num * 100) / 100;
-}
-
-function parseSeats(value: unknown): number {
-  const num = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
-  if (typeof num !== 'number' || !Number.isInteger(num) || num < 0) {
-    throw new AppError(400, 'Seats available must be a non-negative whole number.');
-  }
-  return num;
-}
-
 export class EventService {
   constructor(private readonly db: Database.Database) {}
 
@@ -98,8 +70,8 @@ export class EventService {
     const venue = requireNonEmptyString(input.venue, 'Venue');
     const category = requireNonEmptyString(input.category, 'Category').toLowerCase();
     const dateTime = parseIsoDate(input.dateTime, 'Event date and time');
-    const ticketPrice = parsePrice(input.ticketPrice);
-    const seatsAvailable = parseSeats(input.seatsAvailable);
+    const ticketPrice = parseNonNegativePrice(input.ticketPrice);
+    const seatsAvailable = parseWholeNumber(input.seatsAvailable, 'Seats available', 0);
 
     this.ensureUniqueEventCode(eventCode);
 
@@ -184,19 +156,13 @@ export class EventService {
     }
 
     if (filters.minPrice !== undefined && filters.minPrice !== '') {
-      const min = Number(filters.minPrice);
-      if (!Number.isFinite(min) || min < 0) {
-        throw new AppError(400, 'minPrice must be a valid non-negative number.');
-      }
+      const min = parseNonNegativePrice(filters.minPrice, 'minPrice');
       conditions.push('ticket_price >= ?');
       params.push(min);
     }
 
     if (filters.maxPrice !== undefined && filters.maxPrice !== '') {
-      const max = Number(filters.maxPrice);
-      if (!Number.isFinite(max) || max < 0) {
-        throw new AppError(400, 'maxPrice must be a valid non-negative number.');
-      }
+      const max = parseNonNegativePrice(filters.maxPrice, 'maxPrice');
       conditions.push('ticket_price <= ?');
       params.push(max);
     }
@@ -234,11 +200,11 @@ export class EventService {
         : existing.dateTime;
     const ticketPrice =
       input.ticketPrice !== undefined
-        ? parsePrice(input.ticketPrice)
+        ? parseNonNegativePrice(input.ticketPrice)
         : existing.ticketPrice;
     const seatsAvailable =
       input.seatsAvailable !== undefined
-        ? parseSeats(input.seatsAvailable)
+        ? parseWholeNumber(input.seatsAvailable, 'Seats available', 0)
         : existing.seatsAvailable;
 
     this.ensureUniqueEventCode(eventCode, id);
