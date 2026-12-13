@@ -3,19 +3,34 @@
 @tailwind utilities;
 
 @layer utilities {
-  .bg-blend {
-    background-image: linear-gradient(135deg, #fff5f8 0%, #ffffff 48%, #f4f9f2 100%);
+  .bg-hero-blend {
+    background-image: linear-gradient(
+      115deg,
+      #cde5c3 0%,
+      #e6f0db 34%,
+      #f8edf0 66%,
+      #fbd7e3 100%
+    );
+  }
+
+  .bg-stub-blend {
+    background-image: linear-gradient(
+      165deg,
+      #d7eac8 0%,
+      #eef1e3 52%,
+      #fce0e9 100%
+    );
   }
 
   .text-blend {
-    background-image: linear-gradient(120deg, #45783a 0%, #c93064 100%);
+    background-image: linear-gradient(105deg, #4b6c41 0%, #9b4f68 55%, #b8426b 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
   .shadow-soft {
-    box-shadow: 0 20px 50px -24px rgba(32, 56, 28, 0.18), 0 8px 24px -12px rgba(227, 72, 124, 0.14);
+    box-shadow: 0 18px 45px -24px rgba(29, 51, 24, 0.16), 0 8px 24px -14px rgba(184, 61, 104, 0.12);
   }
 }
 

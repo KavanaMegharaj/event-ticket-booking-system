@@ -22,7 +22,8 @@ export function SearchBar({ initialFilters = EMPTY_FILTERS, onSearch, onReset }:
   const [filters, setFilters] = useState<SearchFilters>(initialFilters);
   const [showAdvanced, setShowAdvanced] = useState(
     Boolean(
-      initialFilters.minPrice ||
+      initialFilters.venue ||
+        initialFilters.minPrice ||
         initialFilters.maxPrice ||
         initialFilters.startDate ||
         initialFilters.endDate
@@ -58,79 +59,47 @@ export function SearchBar({ initialFilters = EMPTY_FILTERS, onSearch, onReset }:
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white/95 backdrop-blur rounded-2xl border border-pista-200 p-4 sm:p-5 shadow-sm space-y-4"
+      className="bg-white rounded-3xl border border-pista-200/80 p-4 sm:p-5 shadow-soft space-y-4"
     >
-      <div className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-3">
-        <div className="md:col-span-3 lg:col-span-4 relative">
-          <Search className="w-4 h-4 text-pista-500 absolute left-3 top-1/2 -translate-y-1/2" />
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div className="flex-1 relative">
+          <Search className="w-4 h-4 text-pista-500 absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={filters.name}
             onChange={(e) => setFilters({ ...filters, name: e.target.value })}
-            placeholder="Search by event name..."
-            className="w-full pl-9 pr-3 py-2 border border-pista-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-pista-500"
+            placeholder="Search by event name"
+            className="w-full pl-11 pr-4 py-2.5 border border-pista-200 rounded-full text-sm text-pista-950 placeholder:text-pista-600/60 focus:outline-none focus:ring-2 focus:ring-pista-500"
           />
         </div>
 
-        <div className="md:col-span-3 lg:col-span-3">
-          <input
-            type="text"
-            value={filters.venue}
-            onChange={(e) => setFilters({ ...filters, venue: e.target.value })}
-            placeholder="Venue..."
-            className="w-full px-3 py-2 border border-pista-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-pista-500"
-          />
-        </div>
-
-        <div className="md:col-span-3 lg:col-span-2">
-          <select
-            aria-label="Category"
-            value={filters.category}
-            onChange={(e) => setFilters({ ...filters, category: e.target.value })}
-            className="w-full px-3 py-2 border border-pista-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pista-500"
-          >
-            <option value="">All Categories</option>
-            <option value="concert">Concert</option>
-            <option value="conference">Conference</option>
-            <option value="sports">Sports</option>
-            <option value="theatre">Theatre</option>
-            <option value="other">Other</option>
-          </select>
-        </div>
-
-        <div className="md:col-span-3 lg:col-span-3 flex gap-2">
-          <button
-            type="submit"
-            className="flex-1 bg-pista-600 hover:bg-pista-700 text-white font-semibold px-3 py-2 rounded-xl text-sm transition whitespace-nowrap shadow-sm"
-          >
-            Search
-          </button>
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setShowAdvanced((prev) => !prev)}
             title="Price and Date Filters"
-            className={`px-2.5 py-2 border rounded-xl transition shrink-0 ${
+            className={`inline-flex items-center gap-1.5 px-4 py-2.5 border rounded-full text-sm font-medium transition ${
               showAdvanced
-                ? 'bg-blush-50 border-blush-300 text-blush-700'
-                : 'border-pista-200 text-pista-700 hover:bg-pista-50'
+                ? 'bg-blush-50 border-blush-300 text-blush-800'
+                : 'border-pista-200 bg-white text-pista-900 hover:bg-pista-50'
             }`}
           >
             <SlidersHorizontal className="w-4 h-4" />
+            <span>Filters</span>
           </button>
+
           <button
-            type="button"
-            onClick={handleReset}
-            title="Reset Filters"
-            className="px-2.5 py-2 border border-pista-200 rounded-xl text-pista-700 hover:bg-blush-50 hover:border-blush-200 transition shrink-0"
+            type="submit"
+            className="bg-pista-700 hover:bg-pista-800 text-white font-semibold px-6 py-2.5 rounded-full text-sm transition shadow-sm whitespace-nowrap"
           >
-            <RotateCcw className="w-4 h-4" />
+            Search
           </button>
         </div>
       </div>
 
       {/* Quick Category Chips & Sort */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           {QUICK_CATEGORIES.map((cat) => {
             const active = filters.category === cat.value;
             return (
@@ -138,10 +107,10 @@ export function SearchBar({ initialFilters = EMPTY_FILTERS, onSearch, onReset }:
                 key={cat.label}
                 type="button"
                 onClick={() => handleCategoryChip(cat.value)}
-                className={`px-3 py-1 rounded-full text-xs font-semibold transition border ${
+                className={`px-4 py-1.5 rounded-full text-xs font-medium transition border ${
                   active
-                    ? 'bg-pista-600 text-white border-pista-600 shadow-sm'
-                    : 'bg-blush-50/80 text-pista-800 border-blush-200 hover:bg-blush-100'
+                    ? 'bg-pista-700 text-white border-pista-700 shadow-sm'
+                    : 'bg-white text-pista-900 border-pista-200 hover:bg-blush-50 hover:border-blush-200'
                 }`}
               >
                 {cat.label}
@@ -151,23 +120,60 @@ export function SearchBar({ initialFilters = EMPTY_FILTERS, onSearch, onReset }:
         </div>
 
         <div className="flex items-center gap-2">
-          <ArrowUpDown className="w-3.5 h-3.5 text-pista-600" />
-          <select
-            aria-label="Sort events"
-            value={filters.sortBy}
-            onChange={(e) => handleSortChange(e.target.value as SortOption)}
-            className="px-2.5 py-1.5 border border-pista-200 rounded-xl text-xs font-medium bg-pista-50/50 text-pista-900 focus:outline-none focus:ring-2 focus:ring-pista-500"
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-pista-200 rounded-full bg-pista-50/50">
+            <ArrowUpDown className="w-3.5 h-3.5 text-pista-700" />
+            <select
+              aria-label="Sort events"
+              value={filters.sortBy}
+              onChange={(e) => handleSortChange(e.target.value as SortOption)}
+              className="text-xs font-medium bg-transparent text-pista-900 focus:outline-none"
+            >
+              <option value="date">Soonest First</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="seats_desc">Most Seats Available</option>
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleReset}
+            title="Reset Filters"
+            className="p-2 border border-pista-200 rounded-full text-pista-700 hover:bg-blush-50 hover:border-blush-200 transition"
           >
-            <option value="date">Soonest First</option>
-            <option value="price_asc">Price: Low to High</option>
-            <option value="price_desc">Price: High to Low</option>
-            <option value="seats_desc">Most Seats Available</option>
-          </select>
+            <RotateCcw className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
 
       {showAdvanced && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-pista-100">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pt-3 border-t border-pista-100">
+          <div className="lg:col-span-2">
+            <label className="block text-xs font-medium text-pista-800 mb-1">Venue</label>
+            <input
+              type="text"
+              value={filters.venue}
+              onChange={(e) => setFilters({ ...filters, venue: e.target.value })}
+              placeholder="Venue..."
+              className="w-full px-3 py-1.5 border border-pista-200 rounded-xl text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-pista-800 mb-1">Category</label>
+            <select
+              aria-label="Category"
+              value={filters.category}
+              onChange={(e) => setFilters({ ...filters, category: e.target.value })}
+              className="w-full px-3 py-1.5 border border-pista-200 rounded-xl text-sm bg-white"
+            >
+              <option value="">All Categories</option>
+              <option value="concert">Concert</option>
+              <option value="conference">Conference</option>
+              <option value="sports">Sports</option>
+              <option value="theatre">Theatre</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
           <div>
             <label className="block text-xs font-medium text-pista-800 mb-1">Min Price ($)</label>
             <input
@@ -201,7 +207,7 @@ export function SearchBar({ initialFilters = EMPTY_FILTERS, onSearch, onReset }:
               className="w-full px-3 py-1.5 border border-pista-200 rounded-xl text-sm"
             />
           </div>
-          <div>
+          <div className="sm:col-span-2 lg:col-span-2">
             <label className="block text-xs font-medium text-pista-800 mb-1">To Date</label>
             <input
               type="date"

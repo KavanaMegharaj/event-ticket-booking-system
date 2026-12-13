@@ -281,28 +281,32 @@ export default function App() {
 
             <section aria-labelledby="events-heading" className="space-y-6">
               <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <h2 id="events-heading" className="text-2xl sm:text-3xl font-bold text-pista-950 tracking-tight">
-                    {isAdmin ? 'Manage & Browse Upcoming Events' : 'Upcoming events'}
-                  </h2>
+                <h2
+                  id="events-heading"
+                  className="font-serif text-3xl font-bold text-pista-950 tracking-tight"
+                >
+                  Upcoming events
+                </h2>
+
+                <div className="flex items-center gap-3">
                   {!loadingEvents && !eventsError && (
-                    <p className="text-sm text-pista-700/80 mt-0.5">
+                    <p className="text-sm text-pista-700/80">
                       {events.length} event{events.length === 1 ? '' : 's'}
                       {filtersActive ? ' match your search' : ''}
                     </p>
                   )}
-                </div>
 
-                {isAdmin && (
-                  <button
-                    type="button"
-                    onClick={() => setShowCreateModal(true)}
-                    className="inline-flex items-center gap-2 bg-gradient-to-r from-pista-600 to-pista-500 hover:from-pista-700 hover:to-pista-600 text-white font-semibold px-4 py-2.5 rounded-full text-sm shadow-sm transition"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Add Event</span>
-                  </button>
-                )}
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => setShowCreateModal(true)}
+                      className="inline-flex items-center gap-1.5 bg-pista-700 hover:bg-pista-800 text-white font-semibold px-4 py-2 rounded-full text-sm shadow-sm transition"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Add Event</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
               <SearchBar initialFilters={filters} onSearch={handleSearch} onReset={handleReset} />
@@ -319,14 +323,14 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => void fetchEventsForFilters(filters)}
-                    className="mt-4 inline-flex items-center px-5 py-2 rounded-full bg-pista-600 hover:bg-pista-700 text-white text-sm font-semibold transition shadow-sm"
+                    className="mt-4 inline-flex items-center px-5 py-2 rounded-full bg-pista-700 hover:bg-pista-800 text-white text-sm font-semibold transition shadow-sm"
                   >
                     Try again
                   </button>
                 </div>
               ) : events.length === 0 ? (
                 <div className="rounded-3xl border border-dashed border-pista-300 bg-white/70 p-10 text-center">
-                  <p className="text-xl font-semibold text-pista-950">
+                  <p className="font-serif text-xl font-semibold text-pista-950">
                     {filtersActive ? 'No events match that search' : 'No upcoming events yet'}
                   </p>
                   <p className="mt-1 text-sm text-pista-700/80">
@@ -336,7 +340,7 @@ export default function App() {
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {events.map((event) => (
                     <EventCard
                       key={event.id}
@@ -355,7 +359,9 @@ export default function App() {
         ) : (
           <>
             <div>
-              <h1 className="text-2xl font-bold text-pista-950 tracking-tight">My Bookings</h1>
+              <h1 className="font-serif text-3xl font-bold text-pista-950 tracking-tight">
+                My Bookings
+              </h1>
               <p className="text-sm text-pista-700/80 mt-0.5">
                 View your digital passes or cancel eligible reservations before event start.
               </p>
