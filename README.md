@@ -2,6 +2,10 @@
 
 EventHub is a full-stack Event Ticket Booking System built using **Test-Driven Development (TDD)** with a **Node.js / TypeScript / Express / SQLite** REST API and a **React / TypeScript / Tailwind CSS** single-page application styled in a **Pista Green & Blush Pink** aesthetic.
 
+### Live Deployment
+- **Frontend (Vercel)**: https://frontend-six-gamma-54.vercel.app
+- **Backend API (Render)**: https://event-ticket-booking-system-lt97.onrender.com *(health check: `/api/health`; first request after idle may take ~30–50s on Render free tier)*
+
 ---
 
 ## Core Features & Business Rules
