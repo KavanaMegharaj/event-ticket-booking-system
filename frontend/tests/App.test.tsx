@@ -368,4 +368,63 @@ describe('EventHub SPA', () => {
     await user.click(viewPassBtn);
     expect(await screen.findByText(/e-ticket pass/i)).toBeInTheDocument();
   });
+
+  it('renders editorial hero banner, parses valid URL search filters, and retries failed event loads', async () => {
+    localStorage.setItem('eventhub_token', 'jwt-user-token');
+    localStorage.setItem(
+      'eventhub_user',
+      JSON.stringify({ id: 'u1', name: 'Alice', email: 'alice@example.com', role: 'user' })
+    );
+
+    window.history.replaceState(null, '', '/?name=Jazz&minPrice=20&maxPrice=-5');
+
+    let calls = 0;
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes('/api/events')) {
+        calls += 1;
+        if (calls === 1) {
+          return mockJsonResponse({ error: 'Temporary database timeout' }, 500);
+        }
+        return mockJsonResponse({
+          events: [
+            {
+              id: 'e1',
+              eventCode: 'JAZZ-1',
+              name: 'Jazz Evening',
+              venue: 'Garden Stage',
+              category: 'concert',
+              dateTime: futureDate,
+              ticketPrice: 45,
+              seatsAvailable: 15,
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            },
+          ],
+        });
+      }
+      return mockJsonResponse({ error: 'Not found' }, 404);
+    });
+
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(await screen.findByText(/one ticket away\./i)).toBeInTheDocument();
+    expect(await screen.findByText(/we couldn't load the events\./i)).toBeInTheDocument();
+
+    // First call should have respected valid URL filters (name=Jazz, minPrice=20) and dropped malformed maxPrice=-5
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringMatching(/\/api\/events\/search\?.*name=Jazz.*minPrice=20/),
+      expect.anything()
+    );
+    expect(fetchMock).not.toHaveBeenCalledWith(
+      expect.stringContaining('maxPrice=-5'),
+      expect.anything()
+    );
+
+    await user.click(screen.getByRole('button', { name: /try again/i }));
+
+    expect(await screen.findByText('Jazz Evening')).toBeInTheDocument();
+    expect(screen.getByText(/1 event match your search/i)).toBeInTheDocument();
+  });
 });
