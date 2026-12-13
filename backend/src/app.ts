@@ -1,9 +1,9 @@
 import cors from 'cors';
 import express, { type Express } from 'express';
 import type Database from 'better-sqlite3';
-import { authenticate } from './middleware/authMiddleware';
 import { errorHandler } from './middleware/errorHandler';
 import { createAuthRouter } from './routes/authRoutes';
+import { createEventRouter } from './routes/eventRoutes';
 
 export function createApp(db: Database.Database): Express {
   const app = express();
@@ -16,11 +16,7 @@ export function createApp(db: Database.Database): Express {
   });
 
   app.use('/api/auth', createAuthRouter(db));
-
-  // Protected routes placeholder until events router is added
-  app.get('/api/events', authenticate, (_req, res) => {
-    res.json({ events: [] });
-  });
+  app.use('/api/events', createEventRouter(db));
 
   app.use(errorHandler);
   return app;
