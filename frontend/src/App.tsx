@@ -241,7 +241,7 @@ export default function App() {
                   className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow-sm transition self-start sm:self-auto"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>+ Add Event</span>
+                  <span>Add Event</span>
                 </button>
               )}
             </div>

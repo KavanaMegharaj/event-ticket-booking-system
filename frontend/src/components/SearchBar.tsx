@@ -36,8 +36,8 @@ export function SearchBar({ onSearch, onReset }: SearchBarProps) {
       onSubmit={handleSubmit}
       className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4"
     >
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-        <div className="md:col-span-5 relative">
+      <div className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-3">
+        <div className="md:col-span-3 lg:col-span-4 relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -48,7 +48,7 @@ export function SearchBar({ onSearch, onReset }: SearchBarProps) {
           />
         </div>
 
-        <div className="md:col-span-3">
+        <div className="md:col-span-3 lg:col-span-3">
           <input
             type="text"
             value={filters.venue}
@@ -58,7 +58,7 @@ export function SearchBar({ onSearch, onReset }: SearchBarProps) {
           />
         </div>
 
-        <div className="md:col-span-2">
+        <div className="md:col-span-3 lg:col-span-2">
           <select
             aria-label="Category"
             value={filters.category}
@@ -74,10 +74,10 @@ export function SearchBar({ onSearch, onReset }: SearchBarProps) {
           </select>
         </div>
 
-        <div className="md:col-span-2 flex gap-2">
+        <div className="md:col-span-3 lg:col-span-3 flex gap-2">
           <button
             type="submit"
-            className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-3 py-2 rounded-lg text-sm transition"
+            className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-3 py-2 rounded-lg text-sm transition whitespace-nowrap"
           >
             Search
           </button>
@@ -85,7 +85,7 @@ export function SearchBar({ onSearch, onReset }: SearchBarProps) {
             type="button"
             onClick={() => setShowAdvanced((prev) => !prev)}
             title="Price and Date Filters"
-            className="px-2.5 py-2 border border-slate-300 rounded-lg text-slate-600 hover:bg-slate-50 transition"
+            className="px-2.5 py-2 border border-slate-300 rounded-lg text-slate-600 hover:bg-slate-50 transition shrink-0"
           >
             <SlidersHorizontal className="w-4 h-4" />
           </button>
@@ -93,7 +93,7 @@ export function SearchBar({ onSearch, onReset }: SearchBarProps) {
             type="button"
             onClick={handleReset}
             title="Reset Filters"
-            className="px-2.5 py-2 border border-slate-300 rounded-lg text-slate-600 hover:bg-slate-50 transition"
+            className="px-2.5 py-2 border border-slate-300 rounded-lg text-slate-600 hover:bg-slate-50 transition shrink-0"
           >
             <RotateCcw className="w-4 h-4" />
           </button>

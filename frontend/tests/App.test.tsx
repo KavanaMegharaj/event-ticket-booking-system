@@ -268,7 +268,7 @@ describe('EventHub SPA', () => {
     render(<App />);
 
     expect(await screen.findByText('Admin Gala')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /\+ add event/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /add event/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /add seats/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /edit/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /delete/i })).toBeInTheDocument();
