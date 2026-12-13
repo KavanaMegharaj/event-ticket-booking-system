@@ -1,11 +1,15 @@
 import { Router } from 'express';
 import type Database from 'better-sqlite3';
+import { AppError } from '../errors/AppError';
 import { authenticate, requireAdmin } from '../middleware/authMiddleware';
+import { BookingService } from '../services/bookingService';
 import { EventService } from '../services/eventService';
+import type { AuthenticatedRequest } from '../types';
 
 export function createEventRouter(db: Database.Database): Router {
   const router = Router();
   const eventService = new EventService(db);
+  const bookingService = new BookingService(db);
 
   router.use(authenticate);
 
@@ -60,6 +64,31 @@ export function createEventRouter(db: Database.Database): Router {
     try {
       eventService.deleteEvent(req.params.id);
       res.json({ message: 'Event deleted successfully.' });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/:id/book', (req: AuthenticatedRequest, res, next) => {
+    try {
+      if (!req.user) {
+        throw new AppError(401, 'Authentication required.');
+      }
+      const result = bookingService.bookTickets(
+        req.user.sub,
+        req.params.id,
+        req.body?.tickets
+      );
+      res.status(201).json(result);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/:id/add-seats', requireAdmin, (req, res, next) => {
+    try {
+      const event = bookingService.addSeats(req.params.id, req.body?.seats);
+      res.json({ event });
     } catch (err) {
       next(err);
     }
