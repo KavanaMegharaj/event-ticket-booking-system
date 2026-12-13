@@ -13,6 +13,15 @@ export function createEventRouter(db: Database.Database): Router {
 
   router.use(authenticate);
 
+  router.get('/stats', requireAdmin, (_req, res, next) => {
+    try {
+      const stats = eventService.getStats();
+      res.json({ stats });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   router.get('/search', (req, res, next) => {
     try {
       const events = eventService.searchEvents({
@@ -25,6 +34,7 @@ export function createEventRouter(db: Database.Database): Router {
         maxPrice: typeof req.query.maxPrice === 'string' ? req.query.maxPrice : undefined,
         q: typeof req.query.q === 'string' ? req.query.q : undefined,
         includePast: req.query.includePast === 'true',
+        sortBy: typeof req.query.sortBy === 'string' ? req.query.sortBy : undefined,
       });
       res.json({ events });
     } catch (err) {
@@ -35,7 +45,8 @@ export function createEventRouter(db: Database.Database): Router {
   router.get('/', (req, res, next) => {
     try {
       const includePast = req.query.includePast === 'true';
-      const events = eventService.listUpcoming(includePast);
+      const sortBy = typeof req.query.sortBy === 'string' ? req.query.sortBy : undefined;
+      const events = eventService.listUpcoming(includePast, sortBy);
       res.json({ events });
     } catch (err) {
       next(err);

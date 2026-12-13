@@ -34,6 +34,17 @@ export interface CreateEventInput {
 
 export type UpdateEventInput = Partial<CreateEventInput>;
 
+export type EventSortOption = 'date' | 'price_asc' | 'price_desc' | 'seats_desc';
+
+export interface EventStats {
+  totalEvents: number;
+  upcomingEvents: number;
+  totalSeatsAvailable: number;
+  totalConfirmedBookings: number;
+  totalTicketsSold: number;
+  totalRevenue: number;
+}
+
 export interface SearchEventFilters {
   name?: string;
   venue?: string;
@@ -44,6 +55,27 @@ export interface SearchEventFilters {
   maxPrice?: string;
   q?: string;
   includePast?: boolean;
+  sortBy?: string;
+}
+
+const SORT_ORDER_BY: Record<EventSortOption, string> = {
+  date: 'date_time ASC',
+  price_asc: 'ticket_price ASC, date_time ASC',
+  price_desc: 'ticket_price DESC, date_time ASC',
+  seats_desc: 'seats_available DESC, date_time ASC',
+};
+
+function resolveOrderBy(sortBy?: string): string {
+  if (!sortBy) {
+    return SORT_ORDER_BY.date;
+  }
+  if (sortBy in SORT_ORDER_BY) {
+    return SORT_ORDER_BY[sortBy as EventSortOption];
+  }
+  throw new AppError(
+    400,
+    'Invalid sortBy parameter. Allowed values: date, price_asc, price_desc, seats_desc.'
+  );
 }
 
 function mapEventRow(row: EventRow): EventRecord {
@@ -100,17 +132,59 @@ export class EventService {
     return mapEventRow(row);
   }
 
-  public listUpcoming(includePast = false): EventRecord[] {
+  public listUpcoming(includePast = false, sortBy?: string): EventRecord[] {
+    const orderBy = resolveOrderBy(sortBy);
     const now = new Date().toISOString();
     const sql = includePast
-      ? 'SELECT * FROM events ORDER BY date_time ASC'
-      : 'SELECT * FROM events WHERE date_time > ? ORDER BY date_time ASC';
+      ? `SELECT * FROM events ORDER BY ${orderBy}`
+      : `SELECT * FROM events WHERE date_time > ? ORDER BY ${orderBy}`;
 
     const rows = (includePast
       ? this.db.prepare(sql).all()
       : this.db.prepare(sql).all(now)) as EventRow[];
 
     return rows.map(mapEventRow);
+  }
+
+  public getStats(): EventStats {
+    const now = new Date().toISOString();
+    const eventMetrics = this.db
+      .prepare(
+        `SELECT
+           COUNT(*) AS totalEvents,
+           COALESCE(SUM(CASE WHEN date_time > ? THEN 1 ELSE 0 END), 0) AS upcomingEvents,
+           COALESCE(SUM(seats_available), 0) AS totalSeatsAvailable
+         FROM events`
+      )
+      .get(now) as {
+      totalEvents: number;
+      upcomingEvents: number;
+      totalSeatsAvailable: number;
+    };
+
+    const bookingMetrics = this.db
+      .prepare(
+        `SELECT
+           COUNT(*) AS totalConfirmedBookings,
+           COALESCE(SUM(tickets), 0) AS totalTicketsSold,
+           COALESCE(SUM(total_price), 0) AS totalRevenue
+         FROM bookings
+         WHERE status = 'confirmed'`
+      )
+      .get() as {
+      totalConfirmedBookings: number;
+      totalTicketsSold: number;
+      totalRevenue: number;
+    };
+
+    return {
+      totalEvents: eventMetrics.totalEvents,
+      upcomingEvents: eventMetrics.upcomingEvents,
+      totalSeatsAvailable: eventMetrics.totalSeatsAvailable,
+      totalConfirmedBookings: bookingMetrics.totalConfirmedBookings,
+      totalTicketsSold: bookingMetrics.totalTicketsSold,
+      totalRevenue: Math.round(bookingMetrics.totalRevenue * 100) / 100,
+    };
   }
 
   public searchEvents(filters: SearchEventFilters): EventRecord[] {
@@ -167,9 +241,10 @@ export class EventService {
       params.push(max);
     }
 
+    const orderBy = resolveOrderBy(filters.sortBy);
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
     const rows = this.db
-      .prepare(`SELECT * FROM events ${whereClause} ORDER BY date_time ASC`)
+      .prepare(`SELECT * FROM events ${whereClause} ORDER BY ${orderBy}`)
       .all(...params) as EventRow[];
 
     return rows.map(mapEventRow);
