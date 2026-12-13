@@ -1,4 +1,12 @@
-import type { BookingItem, EventItem, EventPayload, SearchFilters, User } from '../types';
+import type {
+  BookingItem,
+  EventItem,
+  EventPayload,
+  EventStats,
+  SearchFilters,
+  SortOption,
+  User,
+} from '../types';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
@@ -63,9 +71,20 @@ export const apiClient = {
     });
   },
 
-  getEvents(token: string, includePast = false): Promise<{ events: EventItem[] }> {
-    const query = includePast ? '?includePast=true' : '';
+  getEvents(
+    token: string,
+    includePast = false,
+    sortBy: SortOption = 'date'
+  ): Promise<{ events: EventItem[] }> {
+    const params = new URLSearchParams();
+    if (includePast) params.set('includePast', 'true');
+    if (sortBy && sortBy !== 'date') params.set('sortBy', sortBy);
+    const query = params.toString() ? `?${params.toString()}` : '';
     return requestJson<{ events: EventItem[] }>(`/api/events${query}`, {}, token);
+  },
+
+  getEventStats(token: string): Promise<{ stats: EventStats }> {
+    return requestJson<{ stats: EventStats }>('/api/events/stats', {}, token);
   },
 
   searchEvents(
@@ -84,6 +103,9 @@ export const apiClient = {
     }
     if (filters.maxPrice !== undefined && filters.maxPrice !== '') {
       params.set('maxPrice', filters.maxPrice);
+    }
+    if (filters.sortBy && filters.sortBy !== 'date') {
+      params.set('sortBy', filters.sortBy);
     }
     if (includePast) params.set('includePast', 'true');
 

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { CalendarDays, Lock, Mail, ShieldCheck, Ticket, User as UserIcon } from 'lucide-react';
+import { CalendarDays, Lock, Mail, ShieldCheck, Sparkles, Ticket, User as UserIcon } from 'lucide-react';
 import { apiClient, ApiError } from '../api/client';
 import type { User } from '../types';
 
@@ -48,47 +48,51 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 flex items-center justify-center p-4">
-      <div className="w-full max-w-4xl grid md:grid-cols-2 bg-white rounded-2xl shadow-2xl overflow-hidden">
-        {/* Brand Panel */}
-        <div className="bg-gradient-to-br from-indigo-600 to-violet-700 text-white p-8 md:p-10 flex flex-col justify-between">
-          <div>
-            <div className="inline-flex items-center gap-2.5 bg-white/15 backdrop-blur px-3.5 py-1.5 rounded-full text-sm font-medium mb-6">
-              <Ticket className="w-4 h-4" />
+    <div className="min-h-screen bg-gradient-to-br from-blush-100 via-pista-50 to-pista-100 flex items-center justify-center p-4">
+      <div className="w-full max-w-4xl grid md:grid-cols-2 bg-white rounded-3xl shadow-2xl shadow-pista-900/10 border border-pista-200/80 overflow-hidden">
+        {/* Brand Panel: Pista Green & Soft Blush */}
+        <div className="bg-gradient-to-br from-pista-700 via-pista-600 to-blush-400 text-white p-8 md:p-10 flex flex-col justify-between relative overflow-hidden">
+          <div className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-blush-200/25 blur-2xl pointer-events-none" />
+          <div className="absolute -left-12 -bottom-12 w-48 h-48 rounded-full bg-pista-200/20 blur-2xl pointer-events-none" />
+
+          <div className="relative">
+            <div className="inline-flex items-center gap-2 bg-blush-100/25 backdrop-blur px-3.5 py-1.5 rounded-full text-sm font-medium mb-6 border border-blush-100/40">
+              <Ticket className="w-4 h-4 text-blush-100" />
               <span>EventHub Ticketing</span>
             </div>
-            <h1 className="text-3xl font-bold tracking-tight mb-3">
+            <h1 className="text-3xl font-bold tracking-tight mb-3 leading-tight">
               Discover &amp; book live experiences effortlessly.
             </h1>
-            <p className="text-indigo-100 text-sm leading-relaxed">
-              Browse concerts, tech conferences, sports finals, and theatre shows. Reserve seats
-              instantly and manage your bookings in one place.
+            <p className="text-pista-50/95 text-sm leading-relaxed">
+              Browse curated concerts, tech conferences, sports finals, and theatre shows. Reserve
+              seats instantly and download your digital passes.
             </p>
           </div>
 
-          <div className="mt-8 space-y-3 text-sm text-indigo-100">
+          <div className="relative mt-8 space-y-3 text-sm text-white/95">
             <div className="flex items-center gap-2.5">
-              <CalendarDays className="w-4 h-4 text-indigo-200 shrink-0" />
-              <span>Real-time seat availability &amp; instant confirmation</span>
+              <CalendarDays className="w-4 h-4 text-blush-100 shrink-0" />
+              <span>Real-time seat availability &amp; instant e-ticket pass</span>
             </div>
             <div className="flex items-center gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-indigo-200 shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-blush-100 shrink-0" />
               <span>Hassle-free cancellation before event start</span>
             </div>
 
-            <div className="mt-6 pt-5 border-t border-white/20">
-              <p className="text-xs uppercase tracking-wider text-indigo-200 font-semibold mb-2">
+            <div className="mt-6 pt-5 border-t border-white/25">
+              <p className="text-xs uppercase tracking-wider text-blush-100 font-semibold mb-2 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5" />
                 Demo Admin Access
               </p>
-              <p className="text-xs text-indigo-100 mb-2">
-                Email: <code className="bg-white/15 px-1.5 py-0.5 rounded">admin@eventhub.com</code>
+              <p className="text-xs text-white/90 mb-2.5">
+                Email: <code className="bg-pista-900/35 px-1.5 py-0.5 rounded">admin@eventhub.com</code>
                 {' · '}
-                Pass: <code className="bg-white/15 px-1.5 py-0.5 rounded">Admin@1234</code>
+                Pass: <code className="bg-pista-900/35 px-1.5 py-0.5 rounded">Admin@1234</code>
               </p>
               <button
                 type="button"
                 onClick={fillDemoAdmin}
-                className="text-xs font-semibold bg-white text-indigo-700 hover:bg-indigo-50 px-3 py-1.5 rounded-lg transition"
+                className="text-xs font-semibold bg-blush-50 text-pista-800 hover:bg-white px-3.5 py-1.5 rounded-lg transition shadow-sm"
               >
                 Use Demo Admin Credentials
               </button>
@@ -97,8 +101,8 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
         </div>
 
         {/* Form Panel */}
-        <div className="p-8 md:p-10 flex flex-col justify-center">
-          <div className="flex rounded-xl bg-slate-100 p-1 mb-6">
+        <div className="p-8 md:p-10 flex flex-col justify-center bg-white">
+          <div className="flex rounded-xl bg-pista-50 p-1 mb-6 border border-pista-100">
             <button
               type="button"
               onClick={() => {
@@ -107,8 +111,8 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
               }}
               className={`flex-1 py-2 text-sm font-semibold rounded-lg transition ${
                 mode === 'login'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-pista-900 shadow-sm border border-blush-200'
+                  : 'text-pista-700 hover:text-pista-950'
               }`}
             >
               Sign In
@@ -121,18 +125,18 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
               }}
               className={`flex-1 py-2 text-sm font-semibold rounded-lg transition ${
                 mode === 'register'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-pista-900 shadow-sm border border-blush-200'
+                  : 'text-pista-700 hover:text-pista-950'
               }`}
             >
               Create Account
             </button>
           </div>
 
-          <h2 className="text-xl font-bold text-slate-900 mb-1">
+          <h2 className="text-xl font-bold text-pista-950 mb-1">
             {mode === 'login' ? 'Welcome back' : 'Create your account'}
           </h2>
-          <p className="text-sm text-slate-500 mb-6">
+          <p className="text-sm text-pista-700/80 mb-6">
             {mode === 'login'
               ? 'Enter your credentials to view upcoming events and bookings.'
               : 'Join EventHub to start booking tickets in seconds.'}
@@ -141,7 +145,7 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
           {error && (
             <div
               role="alert"
-              className="mb-4 rounded-lg bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-sm text-rose-700"
+              className="mb-4 rounded-xl bg-blush-50 border border-blush-200 px-3.5 py-2.5 text-sm text-blush-700"
             >
               {error}
             </div>
@@ -150,11 +154,11 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'register' && (
               <div>
-                <label htmlFor="auth-name" className="block text-sm font-medium text-slate-700 mb-1">
+                <label htmlFor="auth-name" className="block text-sm font-medium text-pista-900 mb-1">
                   Full Name
                 </label>
                 <div className="relative">
-                  <UserIcon className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <UserIcon className="w-4 h-4 text-pista-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     id="auth-name"
                     type="text"
@@ -162,18 +166,18 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Jane Doe"
-                    className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    className="w-full pl-9 pr-3 py-2 border border-pista-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-pista-500 focus:border-pista-500"
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label htmlFor="auth-email" className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="auth-email" className="block text-sm font-medium text-pista-900 mb-1">
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-pista-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   id="auth-email"
                   type="email"
@@ -181,7 +185,7 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full pl-9 pr-3 py-2 border border-pista-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-pista-500 focus:border-pista-500"
                 />
               </div>
             </div>
@@ -189,12 +193,12 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
             <div>
               <label
                 htmlFor="auth-password"
-                className="block text-sm font-medium text-slate-700 mb-1"
+                className="block text-sm font-medium text-pista-900 mb-1"
               >
                 Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-pista-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   id="auth-password"
                   type="password"
@@ -203,7 +207,7 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 6 characters"
-                  className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full pl-9 pr-3 py-2 border border-pista-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-pista-500 focus:border-pista-500"
                 />
               </div>
             </div>
@@ -213,7 +217,7 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
                 <button
                   type="button"
                   onClick={() => setShowAdminCode((prev) => !prev)}
-                  className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                  className="text-xs font-medium text-blush-600 hover:text-blush-700"
                 >
                   {showAdminCode ? 'Hide admin code' : 'Have an admin registration code?'}
                 </button>
@@ -223,7 +227,7 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
                     value={adminCode}
                     onChange={(e) => setAdminCode(e.target.value)}
                     placeholder="Admin registration code (optional)"
-                    className="mt-2 w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="mt-2 w-full px-3 py-2 border border-pista-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-pista-500"
                   />
                 )}
               </div>
@@ -232,13 +236,9 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow-sm"
+              className="w-full bg-gradient-to-r from-pista-600 to-pista-500 hover:from-pista-700 hover:to-pista-600 disabled:opacity-60 text-white font-semibold py-2.5 rounded-xl text-sm transition shadow-sm"
             >
-              {submitting
-                ? 'Please wait...'
-                : mode === 'login'
-                  ? 'Sign In'
-                  : 'Sign Up'}
+              {submitting ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Sign Up'}
             </button>
           </form>
         </div>

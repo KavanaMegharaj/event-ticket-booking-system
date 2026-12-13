@@ -39,40 +39,40 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-          <div className="flex items-center gap-2 font-bold text-slate-900">
-            <Ticket className="w-5 h-5 text-indigo-600" />
+    <div className="fixed inset-0 z-50 bg-pista-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl shadow-xl border border-pista-200 w-full max-w-md overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-pista-100 bg-gradient-to-r from-pista-50 to-blush-50">
+          <div className="flex items-center gap-2 font-bold text-pista-950">
+            <Ticket className="w-5 h-5 text-pista-600" />
             <h3>Book Tickets</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close booking dialog"
-            className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+            className="p-1 text-pista-600 hover:text-pista-950 rounded-lg"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div className="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
-            <p className="font-semibold text-slate-900">{event.name}</p>
-            <p className="text-xs text-slate-500 mt-0.5">
+          <div className="bg-pista-50/70 rounded-xl p-4 border border-pista-200/80">
+            <p className="font-semibold text-pista-950">{event.name}</p>
+            <p className="text-xs text-pista-700 mt-0.5">
               {event.venue} · ${event.ticketPrice.toFixed(2)} per ticket ·{' '}
               {event.seatsAvailable} available
             </p>
           </div>
 
           {error && (
-            <div className="rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-sm text-rose-700">
+            <div className="rounded-lg bg-blush-50 border border-blush-200 px-3 py-2 text-sm text-blush-700">
               {error}
             </div>
           )}
 
           <div>
-            <label htmlFor="book-tickets" className="block text-sm font-medium text-slate-700 mb-1">
+            <label htmlFor="book-tickets" className="block text-sm font-medium text-pista-900 mb-1">
               Number of Tickets
             </label>
             <input
@@ -83,27 +83,27 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
               step={1}
               value={tickets}
               onChange={(e) => setTickets(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 border border-pista-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-pista-500"
             />
           </div>
 
-          <div className="flex items-center justify-between bg-indigo-50 rounded-xl px-4 py-3 text-sm">
-            <span className="font-medium text-indigo-900">Total Price</span>
-            <span className="text-lg font-bold text-indigo-700">${totalPreview}</span>
+          <div className="flex items-center justify-between bg-blush-50 border border-blush-200 rounded-xl px-4 py-3 text-sm">
+            <span className="font-medium text-blush-900">Total Price</span>
+            <span className="text-lg font-bold text-blush-700">${totalPreview}</span>
           </div>
 
           <div className="flex gap-3 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="flex-1 py-2.5 rounded-xl border border-pista-200 text-sm font-semibold text-pista-800 hover:bg-pista-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-sm font-semibold shadow-sm"
+              className="flex-1 py-2.5 rounded-xl bg-pista-600 hover:bg-pista-700 disabled:opacity-60 text-white text-sm font-semibold shadow-sm"
             >
               {submitting ? 'Booking...' : 'Confirm Booking'}
             </button>

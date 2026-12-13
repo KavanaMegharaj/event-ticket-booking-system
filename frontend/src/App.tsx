@@ -2,14 +2,23 @@ import { useCallback, useEffect, useState } from 'react';
 import { Calendar, Plus } from 'lucide-react';
 import { apiClient, ApiError } from './api/client';
 import { AddSeatsModal } from './components/AddSeatsModal';
+import { AdminStatsStrip } from './components/AdminStatsStrip';
 import { AuthView } from './components/AuthView';
 import { BookModal } from './components/BookModal';
+import { DeleteConfirmModal } from './components/DeleteConfirmModal';
 import { EventCard } from './components/EventCard';
 import { EventFormModal } from './components/EventFormModal';
 import { MyBookingsView } from './components/MyBookingsView';
 import { Navbar, type ActivePage } from './components/Navbar';
 import { SearchBar } from './components/SearchBar';
-import type { BookingItem, EventItem, EventPayload, SearchFilters, User } from './types';
+import type {
+  BookingItem,
+  EventItem,
+  EventPayload,
+  EventStats,
+  SearchFilters,
+  User,
+} from './types';
 
 const TOKEN_KEY = 'eventhub_token';
 const USER_KEY = 'eventhub_user';
@@ -28,6 +37,7 @@ export default function App() {
 
   const [activePage, setActivePage] = useState<ActivePage>('events');
   const [events, setEvents] = useState<EventItem[]>([]);
+  const [stats, setStats] = useState<EventStats | null>(null);
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(false);
   const [loadingBookings, setLoadingBookings] = useState(false);
@@ -35,6 +45,7 @@ export default function App() {
 
   const [bookingEvent, setBookingEvent] = useState<EventItem | null>(null);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
+  const [deletingEvent, setDeletingEvent] = useState<EventItem | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [addSeatsEvent, setAddSeatsEvent] = useState<EventItem | null>(null);
 
@@ -46,6 +57,7 @@ export default function App() {
     setToken(null);
     setUser(null);
     setEvents([]);
+    setStats(null);
     setBookings([]);
     setActivePage('events');
   }, []);
@@ -63,6 +75,16 @@ export default function App() {
     },
     [handleLogout]
   );
+
+  const loadStats = useCallback(async () => {
+    if (!token || !isAdmin) return;
+    try {
+      const data = await apiClient.getEventStats(token);
+      setStats(data.stats);
+    } catch {
+      // Keep stats optional if endpoint is unavailable
+    }
+  }, [token, isAdmin]);
 
   const loadEvents = useCallback(async () => {
     if (!token) return;
@@ -93,8 +115,9 @@ export default function App() {
   useEffect(() => {
     if (token) {
       void loadEvents();
+      void loadStats();
     }
-  }, [token, loadEvents]);
+  }, [token, loadEvents, loadStats]);
 
   useEffect(() => {
     if (token && activePage === 'bookings') {
@@ -128,6 +151,7 @@ export default function App() {
     if (!token) return;
     const result = await apiClient.bookTickets(token, eventId, tickets);
     setEvents((prev) => prev.map((ev) => (ev.id === eventId ? result.event : ev)));
+    void loadStats();
     setBanner({
       type: 'success',
       text: `Booked ${tickets} ticket(s) for "${result.event.name}"! Total: $${result.booking.totalPrice.toFixed(2)}.`,
@@ -145,14 +169,17 @@ export default function App() {
       setEvents((prev) => [...prev, res.event]);
       setBanner({ type: 'success', text: `Created event "${res.event.name}".` });
     }
+    void loadStats();
   };
 
-  const handleDeleteEvent = async (event: EventItem) => {
-    if (!token) return;
+  const handleDeleteConfirm = async () => {
+    if (!token || !deletingEvent) return;
     try {
-      await apiClient.deleteEvent(token, event.id);
-      setEvents((prev) => prev.filter((ev) => ev.id !== event.id));
-      setBanner({ type: 'success', text: `Deleted event "${event.name}".` });
+      await apiClient.deleteEvent(token, deletingEvent.id);
+      setEvents((prev) => prev.filter((ev) => ev.id !== deletingEvent.id));
+      setBanner({ type: 'success', text: `Deleted event "${deletingEvent.name}".` });
+      setDeletingEvent(null);
+      void loadStats();
     } catch (err) {
       handleError(err, 'Unable to delete event.');
     }
@@ -162,6 +189,7 @@ export default function App() {
     if (!token) return;
     const res = await apiClient.addSeats(token, eventId, seats);
     setEvents((prev) => prev.map((ev) => (ev.id === eventId ? res.event : ev)));
+    void loadStats();
     setBanner({
       type: 'success',
       text: `Added ${seats} seats to "${res.event.name}".`,
@@ -176,6 +204,7 @@ export default function App() {
         prev.map((b) => (b.id === bookingId ? { ...b, status: res.booking.status } : b))
       );
       setEvents((prev) => prev.map((ev) => (ev.id === res.event.id ? res.event : ev)));
+      void loadStats();
       setBanner({
         type: 'success',
         text: 'Booking cancelled and tickets returned to available seats.',
@@ -190,7 +219,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-blush-50 via-white to-pista-50 flex flex-col">
       <Navbar
         user={user}
         activePage={activePage}
@@ -201,14 +230,14 @@ export default function App() {
         onLogout={handleLogout}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <main className="no-print flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         {banner && (
           <div
             role="status"
             className={`rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between ${
               banner.type === 'success'
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                : 'bg-rose-50 border-rose-200 text-rose-800'
+                ? 'bg-pista-50 border-pista-300 text-pista-900'
+                : 'bg-blush-50 border-blush-300 text-blush-800'
             }`}
           >
             <span>{banner.text}</span>
@@ -226,10 +255,10 @@ export default function App() {
           <>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-2xl font-bold text-pista-950 tracking-tight">
                   {isAdmin ? 'Manage & Browse Events' : 'Upcoming Events'}
                 </h1>
-                <p className="text-sm text-slate-500 mt-0.5">
+                <p className="text-sm text-pista-700/80 mt-0.5">
                   Find live concerts, conferences, sports, and theatre shows near you.
                 </p>
               </div>
@@ -238,7 +267,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(true)}
-                  className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow-sm transition self-start sm:self-auto"
+                  className="inline-flex items-center gap-2 bg-gradient-to-r from-pista-600 to-pista-500 hover:from-pista-700 hover:to-pista-600 text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow-sm transition self-start sm:self-auto"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add Event</span>
@@ -246,17 +275,19 @@ export default function App() {
               )}
             </div>
 
+            {isAdmin && stats && <AdminStatsStrip stats={stats} />}
+
             <SearchBar onSearch={handleSearch} onReset={loadEvents} />
 
             {loadingEvents ? (
-              <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-500">
+              <div className="bg-white rounded-2xl border border-pista-200 p-12 text-center text-pista-700">
                 Loading events...
               </div>
             ) : events.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-2">
-                <Calendar className="w-10 h-10 text-slate-300 mx-auto" />
-                <h3 className="text-lg font-semibold text-slate-900">No events found</h3>
-                <p className="text-sm text-slate-500">
+              <div className="bg-white rounded-2xl border border-pista-200 p-12 text-center space-y-2">
+                <Calendar className="w-10 h-10 text-blush-300 mx-auto" />
+                <h3 className="text-lg font-semibold text-pista-950">No events found</h3>
+                <p className="text-sm text-pista-700/80">
                   Try adjusting your search filters or check back later for new announcements.
                 </p>
               </div>
@@ -269,7 +300,7 @@ export default function App() {
                     isAdmin={isAdmin}
                     onBook={setBookingEvent}
                     onEdit={setEditingEvent}
-                    onDelete={handleDeleteEvent}
+                    onDelete={setDeletingEvent}
                     onAddSeats={setAddSeatsEvent}
                   />
                 ))}
@@ -279,14 +310,15 @@ export default function App() {
         ) : (
           <>
             <div>
-              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">My Bookings</h1>
-              <p className="text-sm text-slate-500 mt-0.5">
-                Review your ticket reservations or cancel eligible bookings before event start.
+              <h1 className="text-2xl font-bold text-pista-950 tracking-tight">My Bookings</h1>
+              <p className="text-sm text-pista-700/80 mt-0.5">
+                View your digital passes or cancel eligible reservations before event start.
               </p>
             </div>
             <MyBookingsView
               bookings={bookings}
               loading={loadingBookings}
+              userName={user.name}
               onCancelBooking={handleCancelBooking}
             />
           </>
@@ -317,6 +349,14 @@ export default function App() {
           event={addSeatsEvent}
           onClose={() => setAddSeatsEvent(null)}
           onConfirm={handleAddSeatsConfirm}
+        />
+      )}
+
+      {deletingEvent && (
+        <DeleteConfirmModal
+          event={deletingEvent}
+          onClose={() => setDeletingEvent(null)}
+          onConfirm={handleDeleteConfirm}
         />
       )}
     </div>

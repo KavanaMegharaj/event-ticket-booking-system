@@ -39,6 +39,8 @@ export interface BookingItem {
   ticketPrice: number;
 }
 
+export type SortOption = 'date' | 'price_asc' | 'price_desc' | 'seats_desc';
+
 export interface SearchFilters {
   name: string;
   venue: string;
@@ -47,6 +49,7 @@ export interface SearchFilters {
   endDate: string;
   minPrice: string;
   maxPrice: string;
+  sortBy: SortOption;
 }
 
 export interface EventPayload {
@@ -57,4 +60,13 @@ export interface EventPayload {
   dateTime: string;
   ticketPrice: number;
   seatsAvailable: number;
+}
+
+export interface EventStats {
+  totalEvents: number;
+  upcomingEvents: number;
+  totalSeatsAvailable: number;
+  totalConfirmedBookings: number;
+  totalTicketsSold: number;
+  totalRevenue: number;
 }

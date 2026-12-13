@@ -62,17 +62,17 @@ export function EventFormModal({ initialEvent, onClose, onSave }: EventFormModal
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-          <h3 className="font-bold text-slate-900">
+    <div className="fixed inset-0 z-50 bg-pista-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl shadow-xl border border-pista-200 w-full max-w-lg overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-pista-100 bg-gradient-to-r from-pista-50 to-blush-50">
+          <h3 className="font-bold text-pista-950">
             {isEditing ? 'Update Event Details' : 'Create New Event'}
           </h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close event form"
-            className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+            className="p-1 text-pista-600 hover:text-pista-950 rounded-lg"
           >
             <X className="w-5 h-5" />
           </button>
@@ -80,30 +80,30 @@ export function EventFormModal({ initialEvent, onClose, onSave }: EventFormModal
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
-            <div className="rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-sm text-rose-700">
+            <div className="rounded-lg bg-blush-50 border border-blush-200 px-3 py-2 text-sm text-blush-700">
               {error}
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Event Code</label>
+              <label className="block text-sm font-medium text-pista-900 mb-1">Event Code</label>
               <input
                 type="text"
                 required
                 value={eventCode}
                 onChange={(e) => setEventCode(e.target.value)}
                 placeholder="CONF-2026-09"
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                className="w-full px-3 py-2 border border-pista-200 rounded-xl text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Category</label>
+              <label className="block text-sm font-medium text-pista-900 mb-1">Category</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+                className="w-full px-3 py-2 border border-pista-200 rounded-xl text-sm bg-white"
               >
                 <option value="concert">Concert</option>
                 <option value="conference">Conference</option>
@@ -115,32 +115,32 @@ export function EventFormModal({ initialEvent, onClose, onSave }: EventFormModal
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Event Name</label>
+            <label className="block text-sm font-medium text-pista-900 mb-1">Event Name</label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Symphony Live"
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+              className="w-full px-3 py-2 border border-pista-200 rounded-xl text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Venue</label>
+            <label className="block text-sm font-medium text-pista-900 mb-1">Venue</label>
             <input
               type="text"
               required
               value={venue}
               onChange={(e) => setVenue(e.target.value)}
               placeholder="Grand Civic Auditorium"
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+              className="w-full px-3 py-2 border border-pista-200 rounded-xl text-sm"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="sm:col-span-1">
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+            <div>
+              <label className="block text-sm font-medium text-pista-900 mb-1">
                 Ticket Price ($)
               </label>
               <input
@@ -150,12 +150,12 @@ export function EventFormModal({ initialEvent, onClose, onSave }: EventFormModal
                 step="0.01"
                 value={ticketPrice}
                 onChange={(e) => setTicketPrice(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                className="w-full px-3 py-2 border border-pista-200 rounded-xl text-sm"
               />
             </div>
 
-            <div className="sm:col-span-1">
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+            <div>
+              <label className="block text-sm font-medium text-pista-900 mb-1">
                 Seats Available
               </label>
               <input
@@ -165,18 +165,18 @@ export function EventFormModal({ initialEvent, onClose, onSave }: EventFormModal
                 step="1"
                 value={seatsAvailable}
                 onChange={(e) => setSeatsAvailable(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                className="w-full px-3 py-2 border border-pista-200 rounded-xl text-sm"
               />
             </div>
 
-            <div className="sm:col-span-1">
-              <label className="block text-sm font-medium text-slate-700 mb-1">Date &amp; Time</label>
+            <div>
+              <label className="block text-sm font-medium text-pista-900 mb-1">Date &amp; Time</label>
               <input
                 type="datetime-local"
                 required
                 value={dateTime}
                 onChange={(e) => setDateTime(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                className="w-full px-3 py-2 border border-pista-200 rounded-xl text-sm"
               />
             </div>
           </div>
@@ -185,14 +185,14 @@ export function EventFormModal({ initialEvent, onClose, onSave }: EventFormModal
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="flex-1 py-2.5 rounded-xl border border-pista-200 text-sm font-semibold text-pista-800 hover:bg-pista-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-sm font-semibold shadow-sm"
+              className="flex-1 py-2.5 rounded-xl bg-pista-600 hover:bg-pista-700 disabled:opacity-60 text-white text-sm font-semibold shadow-sm"
             >
               {submitting ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Event'}
             </button>

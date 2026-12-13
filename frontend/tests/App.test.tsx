@@ -231,7 +231,8 @@ describe('EventHub SPA', () => {
     await user.click(cancelBtn);
 
     await waitFor(() => {
-      expect(screen.getByText(/^cancelled$/i)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument();
+      expect(screen.getAllByText(/^cancelled$/i).length).toBeGreaterThanOrEqual(2);
     });
   });
 
