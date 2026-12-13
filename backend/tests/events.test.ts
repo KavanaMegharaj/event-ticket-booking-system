@@ -357,4 +357,85 @@ describe('Events API (/api/events)', () => {
       expect(missingRes.status).toBe(404);
     });
   });
+
+  describe('Event Sorting (sortBy)', () => {
+    beforeEach(async () => {
+      const items = [
+        {
+          eventCode: 'SORT-A',
+          name: 'Mid Price Show',
+          venue: 'Hall 1',
+          category: 'concert',
+          dateTime: futureIso(10),
+          ticketPrice: 75,
+          seatsAvailable: 30,
+        },
+        {
+          eventCode: 'SORT-B',
+          name: 'Budget Show',
+          venue: 'Hall 2',
+          category: 'theatre',
+          dateTime: futureIso(20),
+          ticketPrice: 20,
+          seatsAvailable: 100,
+        },
+        {
+          eventCode: 'SORT-C',
+          name: 'VIP Show',
+          venue: 'Hall 3',
+          category: 'conference',
+          dateTime: futureIso(5),
+          ticketPrice: 200,
+          seatsAvailable: 10,
+        },
+      ];
+      for (const item of items) {
+        await request(app)
+          .post('/api/events')
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send(item);
+      }
+    });
+
+    it('sorts events by price_asc, price_desc, and seats_desc', async () => {
+      const asc = await request(app)
+        .get('/api/events/search?sortBy=price_asc')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(asc.status).toBe(200);
+      expect(asc.body.events.map((e: { eventCode: string }) => e.eventCode)).toEqual([
+        'SORT-B',
+        'SORT-A',
+        'SORT-C',
+      ]);
+
+      const desc = await request(app)
+        .get('/api/events/search?sortBy=price_desc')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(desc.status).toBe(200);
+      expect(desc.body.events.map((e: { eventCode: string }) => e.eventCode)).toEqual([
+        'SORT-C',
+        'SORT-A',
+        'SORT-B',
+      ]);
+
+      const seats = await request(app)
+        .get('/api/events?sortBy=seats_desc')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(seats.status).toBe(200);
+      expect(seats.body.events.map((e: { eventCode: string }) => e.eventCode)).toEqual([
+        'SORT-B',
+        'SORT-A',
+        'SORT-C',
+      ]);
+    });
+
+    it('rejects unsupported sortBy options with 400', async () => {
+      const res = await request(app)
+        .get('/api/events?sortBy=invalid_sort')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatch(/sortBy/i);
+    });
+  });
 });
