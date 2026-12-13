@@ -2,6 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer utilities {
+  .bg-blend {
+    background-image: linear-gradient(135deg, #fff5f8 0%, #ffffff 48%, #f4f9f2 100%);
+  }
+
+  .text-blend {
+    background-image: linear-gradient(120deg, #45783a 0%, #c93064 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .shadow-soft {
+    box-shadow: 0 20px 50px -24px rgba(32, 56, 28, 0.18), 0 8px 24px -12px rgba(227, 72, 124, 0.14);
+  }
+}
+
 @media print {
   .no-print {
     display: none !important;

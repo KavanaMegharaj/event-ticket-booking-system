@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Calendar, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { apiClient, ApiError } from './api/client';
 import { AddSeatsModal } from './components/AddSeatsModal';
 import { AdminStatsStrip } from './components/AdminStatsStrip';
@@ -8,6 +8,8 @@ import { BookModal } from './components/BookModal';
 import { DeleteConfirmModal } from './components/DeleteConfirmModal';
 import { EventCard } from './components/EventCard';
 import { EventFormModal } from './components/EventFormModal';
+import { EventGridSkeleton } from './components/EventGridSkeleton';
+import { HeroBanner } from './components/HeroBanner';
 import { MyBookingsView } from './components/MyBookingsView';
 import { Navbar, type ActivePage } from './components/Navbar';
 import { SearchBar } from './components/SearchBar';
@@ -19,6 +21,12 @@ import type {
   SearchFilters,
   User,
 } from './types';
+import {
+  EMPTY_FILTERS,
+  hasActiveFilters,
+  parseSearch,
+  syncFiltersToUrl,
+} from './utils/searchParams';
 
 const TOKEN_KEY = 'eventhub_token';
 const USER_KEY = 'eventhub_user';
@@ -36,10 +44,14 @@ export default function App() {
   });
 
   const [activePage, setActivePage] = useState<ActivePage>('events');
+  const [filters, setFilters] = useState<SearchFilters>(() =>
+    parseSearch(window.location.search)
+  );
   const [events, setEvents] = useState<EventItem[]>([]);
   const [stats, setStats] = useState<EventStats | null>(null);
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(false);
+  const [eventsError, setEventsError] = useState<string | null>(null);
   const [loadingBookings, setLoadingBookings] = useState(false);
   const [banner, setBanner] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -50,6 +62,7 @@ export default function App() {
   const [addSeatsEvent, setAddSeatsEvent] = useState<EventItem | null>(null);
 
   const isAdmin = user?.role === 'admin';
+  const filtersActive = hasActiveFilters(filters);
 
   const handleLogout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
@@ -59,6 +72,7 @@ export default function App() {
     setEvents([]);
     setStats(null);
     setBookings([]);
+    setEventsError(null);
     setActivePage('events');
   }, []);
 
@@ -86,18 +100,28 @@ export default function App() {
     }
   }, [token, isAdmin]);
 
-  const loadEvents = useCallback(async () => {
-    if (!token) return;
-    setLoadingEvents(true);
-    try {
-      const data = await apiClient.getEvents(token, isAdmin);
-      setEvents(data.events);
-    } catch (err) {
-      handleError(err, 'Unable to load events.');
-    } finally {
-      setLoadingEvents(false);
-    }
-  }, [token, isAdmin, handleError]);
+  const fetchEventsForFilters = useCallback(
+    async (activeFilters: SearchFilters) => {
+      if (!token) return;
+      setLoadingEvents(true);
+      setEventsError(null);
+      try {
+        const data = hasActiveFilters(activeFilters)
+          ? await apiClient.searchEvents(token, activeFilters, isAdmin)
+          : await apiClient.getEvents(token, isAdmin, activeFilters.sortBy);
+        setEvents(data.events);
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 401) {
+          handleLogout();
+          return;
+        }
+        setEventsError(err instanceof Error ? err.message : 'Unable to load events.');
+      } finally {
+        setLoadingEvents(false);
+      }
+    },
+    [token, isAdmin, handleLogout]
+  );
 
   const loadBookings = useCallback(async () => {
     if (!token) return;
@@ -114,10 +138,10 @@ export default function App() {
 
   useEffect(() => {
     if (token) {
-      void loadEvents();
+      void fetchEventsForFilters(filters);
       void loadStats();
     }
-  }, [token, loadEvents, loadStats]);
+  }, [token, filters, fetchEventsForFilters, loadStats]);
 
   useEffect(() => {
     if (token && activePage === 'bookings') {
@@ -133,18 +157,16 @@ export default function App() {
     setBanner(null);
   };
 
-  const handleSearch = async (filters: SearchFilters) => {
-    if (!token) return;
-    setLoadingEvents(true);
+  const handleSearch = (nextFilters: SearchFilters) => {
     setBanner(null);
-    try {
-      const data = await apiClient.searchEvents(token, filters, isAdmin);
-      setEvents(data.events);
-    } catch (err) {
-      handleError(err, 'Search failed.');
-    } finally {
-      setLoadingEvents(false);
-    }
+    syncFiltersToUrl(nextFilters);
+    setFilters(nextFilters);
+  };
+
+  const handleReset = () => {
+    setBanner(null);
+    syncFiltersToUrl(EMPTY_FILTERS);
+    setFilters(EMPTY_FILTERS);
   };
 
   const handleBookConfirm = async (eventId: string, tickets: number) => {
@@ -230,7 +252,7 @@ export default function App() {
         onLogout={handleLogout}
       />
 
-      <main className="no-print flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <main className="no-print flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {banner && (
           <div
             role="status"
@@ -253,59 +275,82 @@ export default function App() {
 
         {activePage === 'events' ? (
           <>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h1 className="text-2xl font-bold text-pista-950 tracking-tight">
-                  {isAdmin ? 'Manage & Browse Events' : 'Upcoming Events'}
-                </h1>
-                <p className="text-sm text-pista-700/80 mt-0.5">
-                  Find live concerts, conferences, sports, and theatre shows near you.
-                </p>
-              </div>
-
-              {isAdmin && (
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(true)}
-                  className="inline-flex items-center gap-2 bg-gradient-to-r from-pista-600 to-pista-500 hover:from-pista-700 hover:to-pista-600 text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow-sm transition self-start sm:self-auto"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add Event</span>
-                </button>
-              )}
-            </div>
+            <HeroBanner signedIn={Boolean(user)} />
 
             {isAdmin && stats && <AdminStatsStrip stats={stats} />}
 
-            <SearchBar onSearch={handleSearch} onReset={loadEvents} />
+            <section aria-labelledby="events-heading" className="space-y-6">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h2 id="events-heading" className="text-2xl sm:text-3xl font-bold text-pista-950 tracking-tight">
+                    {isAdmin ? 'Manage & Browse Upcoming Events' : 'Upcoming events'}
+                  </h2>
+                  {!loadingEvents && !eventsError && (
+                    <p className="text-sm text-pista-700/80 mt-0.5">
+                      {events.length} event{events.length === 1 ? '' : 's'}
+                      {filtersActive ? ' match your search' : ''}
+                    </p>
+                  )}
+                </div>
 
-            {loadingEvents ? (
-              <div className="bg-white rounded-2xl border border-pista-200 p-12 text-center text-pista-700">
-                Loading events...
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateModal(true)}
+                    className="inline-flex items-center gap-2 bg-gradient-to-r from-pista-600 to-pista-500 hover:from-pista-700 hover:to-pista-600 text-white font-semibold px-4 py-2.5 rounded-full text-sm shadow-sm transition"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Add Event</span>
+                  </button>
+                )}
               </div>
-            ) : events.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-pista-200 p-12 text-center space-y-2">
-                <Calendar className="w-10 h-10 text-blush-300 mx-auto" />
-                <h3 className="text-lg font-semibold text-pista-950">No events found</h3>
-                <p className="text-sm text-pista-700/80">
-                  Try adjusting your search filters or check back later for new announcements.
-                </p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {events.map((event) => (
-                  <EventCard
-                    key={event.id}
-                    event={event}
-                    isAdmin={isAdmin}
-                    onBook={setBookingEvent}
-                    onEdit={setEditingEvent}
-                    onDelete={setDeletingEvent}
-                    onAddSeats={setAddSeatsEvent}
-                  />
-                ))}
-              </div>
-            )}
+
+              <SearchBar initialFilters={filters} onSearch={handleSearch} onReset={handleReset} />
+
+              {loadingEvents ? (
+                <EventGridSkeleton />
+              ) : eventsError ? (
+                <div
+                  role="alert"
+                  className="rounded-3xl border border-blush-200 bg-white/85 p-8 text-center shadow-sm"
+                >
+                  <p className="font-semibold text-pista-950">We couldn&apos;t load the events.</p>
+                  <p className="mt-1 text-sm text-blush-700">{eventsError}</p>
+                  <button
+                    type="button"
+                    onClick={() => void fetchEventsForFilters(filters)}
+                    className="mt-4 inline-flex items-center px-5 py-2 rounded-full bg-pista-600 hover:bg-pista-700 text-white text-sm font-semibold transition shadow-sm"
+                  >
+                    Try again
+                  </button>
+                </div>
+              ) : events.length === 0 ? (
+                <div className="rounded-3xl border border-dashed border-pista-300 bg-white/70 p-10 text-center">
+                  <p className="text-xl font-semibold text-pista-950">
+                    {filtersActive ? 'No events match that search' : 'No upcoming events yet'}
+                  </p>
+                  <p className="mt-1 text-sm text-pista-700/80">
+                    {filtersActive
+                      ? 'Try a different name, category, date or price.'
+                      : 'Check back soon.'}
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {events.map((event) => (
+                    <EventCard
+                      key={event.id}
+                      event={event}
+                      isAdmin={isAdmin}
+                      onBook={setBookingEvent}
+                      onEdit={setEditingEvent}
+                      onDelete={setDeletingEvent}
+                      onAddSeats={setAddSeatsEvent}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
           </>
         ) : (
           <>

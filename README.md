@@ -164,12 +164,13 @@ All **41 tests across 5 test files** pass against real temporary SQLite files on
 | `src/db/` | 97.87% | 90.00% | 100% | 97.87% |
 
 ### Frontend Test Suite (`cd frontend && npm test`)
-All **5 component integration tests** in `tests/App.test.tsx` pass using Vitest + React Testing Library:
+All **6 component integration tests** in `tests/App.test.tsx` pass using Vitest + React Testing Library:
 - User registration and transition to Upcoming Events dashboard
 - Disabled `Book` buttons for sold-out and past events, plus ticket quantity modal booking flow
 - Event search filtering, My Bookings listing, and booking cancellation
 - Admin-only UI controls (`Add Event`, `Add Seats`, `Edit`, `Delete` confirmation modal, and Analytics Strip)
 - Quick category filter chips, server-backed `sortBy` dropdown, and E-Ticket Pass modal
+- Editorial Hero banner, safe URL query-string filter parsing (`parseSearch`), loading skeleton, and retryable error state
 
 ### End-to-End Browser Verification
 Verified live in a headless Chromium browser against the running Express + SQLite backend (`http://localhost:4000`) and Vite React frontend (`http://localhost:5173`), confirming 0 console errors and 0 failed network requests across Sign In, Admin Analytics Dashboard, My Bookings, and the E-Ticket Pass modal.

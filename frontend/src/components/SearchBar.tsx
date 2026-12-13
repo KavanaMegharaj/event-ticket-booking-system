@@ -1,22 +1,13 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowUpDown, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import type { SearchFilters, SortOption } from '../types';
+import { EMPTY_FILTERS } from '../utils/searchParams';
 
 interface SearchBarProps {
+  initialFilters?: SearchFilters;
   onSearch: (filters: SearchFilters) => void;
   onReset: () => void;
 }
-
-const INITIAL_FILTERS: SearchFilters = {
-  name: '',
-  venue: '',
-  category: '',
-  startDate: '',
-  endDate: '',
-  minPrice: '',
-  maxPrice: '',
-  sortBy: 'date',
-};
 
 const QUICK_CATEGORIES = [
   { value: '', label: 'All' },
@@ -27,9 +18,20 @@ const QUICK_CATEGORIES = [
   { value: 'other', label: 'Other' },
 ];
 
-export function SearchBar({ onSearch, onReset }: SearchBarProps) {
-  const [filters, setFilters] = useState<SearchFilters>(INITIAL_FILTERS);
-  const [showAdvanced, setShowAdvanced] = useState(false);
+export function SearchBar({ initialFilters = EMPTY_FILTERS, onSearch, onReset }: SearchBarProps) {
+  const [filters, setFilters] = useState<SearchFilters>(initialFilters);
+  const [showAdvanced, setShowAdvanced] = useState(
+    Boolean(
+      initialFilters.minPrice ||
+        initialFilters.maxPrice ||
+        initialFilters.startDate ||
+        initialFilters.endDate
+    )
+  );
+
+  useEffect(() => {
+    setFilters(initialFilters);
+  }, [initialFilters]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -37,7 +39,7 @@ export function SearchBar({ onSearch, onReset }: SearchBarProps) {
   };
 
   const handleReset = () => {
-    setFilters(INITIAL_FILTERS);
+    setFilters(EMPTY_FILTERS);
     onReset();
   };
 
