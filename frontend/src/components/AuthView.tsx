@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { CalendarDays, Lock, Mail, ShieldCheck, Sparkles, Ticket, User as UserIcon } from 'lucide-react';
+import { CalendarDays, Lock, Mail, ShieldCheck, Ticket, User as UserIcon } from 'lucide-react';
 import { apiClient, ApiError } from '../api/client';
 import type { User } from '../types';
 
@@ -40,13 +40,6 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
     }
   };
 
-  const fillDemoAdmin = () => {
-    setMode('login');
-    setEmail('admin@eventhub.com');
-    setPassword('Admin@1234');
-    setError(null);
-  };
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-pista-50 via-[#FCFDFB] to-blush-50 flex items-center justify-center p-4">
       <div className="w-full max-w-4xl grid md:grid-cols-2 bg-white rounded-[2rem] shadow-soft border border-pista-200/80 overflow-hidden">
@@ -76,25 +69,9 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
               <ShieldCheck className="w-4 h-4 text-blush-600 shrink-0" />
               <span>Hassle-free cancellation before event start</span>
             </div>
-
-            <div className="mt-6 pt-5 border-t border-pista-300/60">
-              <p className="text-xs uppercase tracking-wider text-pista-800 font-semibold mb-2 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-blush-600" />
-                Demo Admin Access
-              </p>
-              <p className="text-xs text-pista-900/85 mb-3">
-                Email: <code className="bg-white/80 px-1.5 py-0.5 rounded">admin@eventhub.com</code>
-                {' · '}
-                Pass: <code className="bg-white/80 px-1.5 py-0.5 rounded">Admin@1234</code>
-              </p>
-              <button
-                type="button"
-                onClick={fillDemoAdmin}
-                className="text-xs font-semibold bg-white text-pista-900 hover:bg-blush-50 border border-pista-200 px-4 py-2 rounded-full transition shadow-sm"
-              >
-                Use Demo Admin Credentials
-              </button>
-            </div>
+            <p className="pt-4 border-t border-pista-300/60 text-xs tracking-wider uppercase text-pista-800/80 font-semibold">
+              Concerts · Conferences · Sports · Theatre
+            </p>
           </div>
         </div>
 
